@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "tag-teamwork",
+  "name": "Tag Teamwork",
+  "version": "1.4.0",
+  "author": "Gigabit101",
+  "description": "Sixteen cooperative Tag Duel relics and eight automatic fusions.",
+  "separateSave": true
+}

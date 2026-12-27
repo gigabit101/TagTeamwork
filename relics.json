@@ -1,0 +1,230 @@
+{
+  "add": [
+    {
+      "key": "tag_teamwork_united_front",
+      "name": "United Front",
+      "description": "Tag only: Win a duel with at least 5 Main Deck monsters each and different most-common monster Types to earn 20 shared coins. Ties do not qualify.",
+      "price": 85,
+      "art": "United We Stand",
+      "effect": "",
+      "amount": 0,
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_cross_training",
+      "name": "Cross-Training",
+      "description": "Tag only: If both Extra Decks have at least 2 monsters of their leading summon method or monster Type, and those leaders differ, both teammates start with 1 extra card. Ties do not qualify.",
+      "price": 110,
+      "art": "Fusion Gate",
+      "effect": "",
+      "amount": 0,
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_shared_playbook",
+      "name": "Shared Playbook",
+      "description": "Tag only: Win a duel with at least 3 different Spell or Trap card names in both selected decks to earn 15 shared coins. Alternate artwork and duplicate copies count once.",
+      "price": 75,
+      "art": "Spell Reproduction",
+      "effect": "",
+      "amount": 0,
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_last_stand",
+      "name": "Last Stand Pact",
+      "description": "Tag only: After winning at 2,000 LP or less, recover 800 shared LP, subject to normal healing restrictions and limits.",
+      "price": 85,
+      "art": "Emergency Provisions",
+      "effect": "",
+      "amount": 0,
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_combined_strength",
+      "name": "Combined Strength",
+      "description": "Tag only: When you successfully Tribute, Fusion, Ritual, Synchro, Xyz or Link Summon using at least one monster from your teammate's original deck as material, that monster gains 500 ATK while it remains face-up on the field.",
+      "price": 100,
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_helping_hand",
+      "name": "Helping Hand",
+      "description": "Tag only: Once per turn, when you successfully Tribute, Fusion, Ritual, Synchro, Xyz or Link Summon using a monster from your teammate’s original deck as material, draw 1 card.",
+      "price": 110,
+      "art": "Helping Robo for Combat",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_covering_fire",
+      "name": "Covering Fire",
+      "description": "Tag only: Once per Duel, the first face-up monster summoned by your teammate that would be destroyed by battle or card effect is not destroyed.",
+      "price": 100,
+      "art": "Covering Fire",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_tag_momentum",
+      "name": "Tag Momentum",
+      "description": "Tag only: Gain 300 LP when a monster summoned by your teammate destroys an opponent’s monster by battle.",
+      "price": 90,
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_united_strategy",
+      "name": "United Strategy",
+      "description": "Tag only: Win a duel with at least 5 Main Deck monsters each and different most-common monster Types to earn 20 shared coins. Ties do not qualify. Win a duel with at least 3 different Spell or Trap card names in both selected decks to earn 15 shared coins. Alternate artwork and duplicate copies count once.",
+      "fused_from": [
+        "tag_teamwork_united_front",
+        "tag_teamwork_shared_playbook"
+      ],
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_resilient_alliance",
+      "name": "Resilient Alliance",
+      "description": "Tag only: If both Extra Decks have at least 2 monsters of their leading summon method or monster Type, and those leaders differ, both teammates start with 1 extra card. Ties do not qualify. After winning at 2,000 LP or less, recover 800 shared LP, subject to normal healing restrictions and limits.",
+      "fused_from": [
+        "tag_teamwork_cross_training",
+        "tag_teamwork_last_stand"
+      ],
+      "art": "Emergency Provisions",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_perfect_partnership",
+      "name": "Perfect Partnership",
+      "description": "Tag only: When you successfully Tribute, Fusion, Ritual, Synchro, Xyz or Link Summon using at least one monster from your teammate's original deck as material, that monster gains 500 ATK while it remains face-up on the field. Once per turn, when you successfully Tribute, Fusion, Ritual, Synchro, Xyz or Link Summon using a monster from your teammate’s original deck as material, draw 1 card.",
+      "fused_from": [
+        "tag_teamwork_combined_strength",
+        "tag_teamwork_helping_hand"
+      ],
+      "art": "Fusion Gate",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_guardian_pact",
+      "name": "Guardian Pact",
+      "description": "Tag only: Once per Duel, the first face-up monster summoned by your teammate that would be destroyed by battle or card effect is not destroyed. Gain 300 LP when a monster summoned by your teammate destroys an opponent’s monster by battle.",
+      "fused_from": [
+        "tag_teamwork_covering_fire",
+        "tag_teamwork_tag_momentum"
+      ],
+      "art": "Covering Fire",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_unbreakable_bond",
+      "name": "Unbreakable Bond",
+      "description": "Tag only: Win a duel with at least 5 Main Deck monsters each and different most-common monster Types to earn 20 shared coins. Ties do not qualify. Win a duel with at least 3 different Spell or Trap card names in both selected decks to earn 15 shared coins. Alternate artwork and duplicate copies count once. If both Extra Decks have at least 2 monsters of their leading summon method or monster Type, and those leaders differ, both teammates start with 1 extra card. Ties do not qualify. After winning at 2,000 LP or less, recover 800 shared LP, subject to normal healing restrictions and limits. When you successfully Tribute, Fusion, Ritual, Synchro, Xyz or Link Summon using at least one monster from your teammate's original deck as material, that monster gains 500 ATK while it remains face-up on the field. Once per turn, when you successfully Tribute, Fusion, Ritual, Synchro, Xyz or Link Summon using a monster from your teammate’s original deck as material, draw 1 card. Once per Duel, the first face-up monster summoned by your teammate that would be destroyed by battle or card effect is not destroyed. Gain 300 LP when a monster summoned by your teammate destroys an opponent’s monster by battle.",
+      "fused_from": [
+        "tag_teamwork_united_strategy",
+        "tag_teamwork_resilient_alliance",
+        "tag_teamwork_perfect_partnership",
+        "tag_teamwork_guardian_pact"
+      ],
+      "art": "Unity",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_setup_artist",
+      "name": "Setup Artist",
+      "description": "Tag only: Once per turn during your turn, when a face-up monster summoned by your teammate activates a monster effect on the field, gain 400 LP.",
+      "price": 95,
+      "art": "Spell Reproduction",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_double_trouble",
+      "name": "Double Trouble",
+      "description": "Tag only: When you summon a face-up monster of the same Type as a face-up monster summoned by your teammate, those matching monsters gain 300 ATK/DEF until they leave the field or are set face-down. Each monster can gain this bonus once.",
+      "price": 110,
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_payback",
+      "name": "Payback",
+      "description": "Tag only: Once per turn, when an opponent destroys a monster summoned by your teammate, inflict 500 damage to the opponent.",
+      "price": 100,
+      "art": "Just Desserts",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_second_chance",
+      "name": "Second Chance",
+      "description": "Tag only: Once per Duel, during your Standby Phase, if you control no monsters, Special Summon 1 eligible monster that your teammate summoned from your GY. Rare shop relic.",
+      "price": 250,
+      "art": "Monster Reborn",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_duelist_synergy",
+      "name": "Duelist Synergy",
+      "description": "Tag only: Once per turn during your turn, when a face-up monster summoned by your teammate activates a monster effect on the field, gain 400 LP. When you summon a face-up monster of the same Type as a face-up monster summoned by your teammate, those matching monsters gain 300 ATK/DEF until they leave the field or are set face-down. Each monster can gain this bonus once.",
+      "fused_from": [
+        "tag_teamwork_setup_artist",
+        "tag_teamwork_double_trouble"
+      ],
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_never_alone",
+      "name": "Never Alone",
+      "description": "Tag only: Once per turn, when an opponent destroys a monster summoned by your teammate, inflict 500 damage to the opponent. Once per Duel, during your Standby Phase, if you control no monsters, Special Summon 1 eligible monster that your teammate summoned from your GY. Rare shop relic.",
+      "fused_from": [
+        "tag_teamwork_payback",
+        "tag_teamwork_second_chance"
+      ],
+      "art": "Monster Reborn",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_crossfire",
+      "name": "Crossfire",
+      "description": "Tag only: Once per turn, during your turn, if monsters summoned by both teammates inflict battle damage to the opponent in the same turn, inflict 600 additional damage.",
+      "price": 100,
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_battle_buddies",
+      "name": "Battle Buddies",
+      "description": "Tag only: Monsters summoned by your teammate inflict piercing battle damage during your turn.",
+      "price": 110,
+      "art": "Fairy Meteor Crush",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_emergency_supplies",
+      "name": "Emergency Supplies",
+      "description": "Tag only: Once per Duel, before your normal draw, if your hand is empty and you have enough cards in your Deck, draw 2 additional cards.",
+      "price": 120,
+      "art": "Emergency Provisions",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_backline_support",
+      "name": "Backline Support",
+      "description": "Tag only: Once per turn, when you activate a Spell or Trap your teammate Set, gain 500 LP.",
+      "price": 95,
+      "art": "Spell Reproduction",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_coordinated_assault",
+      "name": "Coordinated Assault",
+      "description": "Tag only: Once per turn, during your turn, if monsters summoned by both teammates inflict battle damage to the opponent in the same turn, inflict 600 additional damage. Monsters summoned by your teammate inflict piercing battle damage during your turn.",
+      "fused_from": [
+        "tag_teamwork_crossfire",
+        "tag_teamwork_battle_buddies"
+      ],
+      "art": "United We Stand",
+      "tag": "other"
+    }
+  ]
+}

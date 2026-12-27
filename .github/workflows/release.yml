@@ -1,0 +1,102 @@
+name: Tagged release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+      - '[0-9]*.*.*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw ./mod.json | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cnotin @($version, "v$version")) {
+            throw "Tag '$env:GITHUB_REF_NAME' must match mod.json version '$version' (optionally prefixed with v)."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "asset=dist/TagTeamwork-$version.zip" >> $env:GITHUB_OUTPUT
+
+      - name: Run regression and syntax checks
+        shell: bash
+        run: |
+          python3 tests/test_relics.py
+          python3 -m compileall -q code/python rules
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.4
+          for script in relics/*.lua; do luac5.4 -p "$script"; done
+
+      - name: Build installable mod
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: Verify package
+        shell: pwsh
+        env:
+          ASSET: ${{ steps.version.outputs.asset }}
+        run: |
+          $expected = @("mod.json", "README.md", "relics.json", "run.json", "weights.json", "code/python/hooks.py", "rules/teamwork.py", "relics/tag_teamwork_backline_support.lua", "relics/tag_teamwork_battle_buddies.lua", "relics/tag_teamwork_combined_strength.lua", "relics/tag_teamwork_coordinated_assault.lua", "relics/tag_teamwork_covering_fire.lua", "relics/tag_teamwork_crossfire.lua", "relics/tag_teamwork_double_trouble.lua", "relics/tag_teamwork_duelist_synergy.lua", "relics/tag_teamwork_emergency_supplies.lua", "relics/tag_teamwork_guardian_pact.lua", "relics/tag_teamwork_helping_hand.lua", "relics/tag_teamwork_never_alone.lua", "relics/tag_teamwork_payback.lua", "relics/tag_teamwork_perfect_partnership.lua", "relics/tag_teamwork_second_chance.lua", "relics/tag_teamwork_setup_artist.lua", "relics/tag_teamwork_tag_momentum.lua", "relics/tag_teamwork_unbreakable_bond.lua")
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $env:ASSET).Path)
+          try {
+            $actual = @($archive.Entries | ForEach-Object FullName)
+            if ($actual.Count -ne $expected.Count -or (Compare-Object $expected $actual)) {
+              throw "Unexpected package contents."
+            }
+            foreach ($entry in $archive.Entries) {
+              $stream = $entry.Open()
+              try {
+                $sha = [System.Security.Cryptography.SHA256]::Create()
+                try {
+                  $hash = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace("-", "")
+                } finally { $sha.Dispose() }
+                if ($hash -ne (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash) {
+                  throw "Package checksum mismatch: $($entry.FullName)"
+                }
+              } finally { $stream.Dispose() }
+            }
+          } finally { $archive.Dispose() }
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: TagTeamwork-${{ steps.version.outputs.version }}.zip
+          path: ${{ steps.version.outputs.asset }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ASSET: ${{ steps.version.outputs.asset }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Never overwrite an existing release asset on a rerun.
+            existing="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+            if printf '%s\n' "$existing" | grep -Fxq "$(basename "$ASSET")"; then
+              echo "Release asset already exists; leaving it unchanged."
+            else
+              gh release upload "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY"
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Tag Teamwork $VERSION"
+          fi

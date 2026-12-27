@@ -1,0 +1,83 @@
+# Distribution / build output
+/dist/
+/build/
+*.zip
+*.tar.gz
+*.7z
+
+# Python and JavaScript development
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+node_modules/
+npm-debug.log*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+
+# Game files, runtime dependencies and private test material
+/game/
+/vendor/
+/pyodide/
+/runtime/
+/Saves/
+/saves/
+/Mods/
+/mods/
+/fixtures/
+/test-fixtures/
+/private/
+/scratch/
+/tmp/
+/logs/
+*.log
+/campaign*.json
+/tag-run-*.json
+/*-original.lua
+/*-compact.lua
+/actual-*.lua
+/pvp-*.lua
+/sample-*.lua
+*.bak
+*.backup
+
+# Local settings / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Extracted vendor/game assets (never redistribute with this mod)
+/engine-data.json
+/scripts-*.json
+/mobile.js
+/mobile.css
+/client-*.js
+/*.wasm
+/*.exe
+/*.dll
+
+# Locally generated test scripts and game-dependent integration probes
+/vote-*.lua
+/probe.cjs
+/verify.cjs
+/verify-core.cjs
+
+# Game-dependent integration output and local probes
+/generated-*.lua
+/test-*.lua
+/verify-*.cjs
