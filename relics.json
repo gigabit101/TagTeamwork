@@ -225,6 +225,49 @@
       ],
       "art": "United We Stand",
       "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_tag_tactician",
+      "name": "Tag Tactician",
+      "description": "Tag only: Once per turn, on your turn, when you successfully summon a monster by a method your teammate did not use on their previous team turn (they must have summoned), draw 1 card.",
+      "price": 125,
+      "art": "United We Stand",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_shared_arsenal",
+      "name": "Shared Arsenal",
+      "description": "Tag only: Monsters summoned by your teammate gain 500 ATK per card equipped to them.",
+      "price": 100,
+      "art": "Axe of Despair",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_counterplay",
+      "name": "Counterplay",
+      "description": "Tag only: Once per Duel, negate a negatable opponent card effect that targets a face-up monster summoned by your teammate. Uncommon shop relic.",
+      "price": 180,
+      "art": "Magic Jammer",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_perfect_handoff",
+      "name": "Perfect Handoff",
+      "description": "Tag only: Win a duel in which both teammates successfully performed an Extra Deck summon to earn 40 shared coins.",
+      "price": 90,
+      "art": "Fusion Gate",
+      "tag": "other"
+    },
+    {
+      "key": "tag_teamwork_master_strategists",
+      "name": "Master Strategists",
+      "description": "Tag only: Once per turn, on your turn, when you successfully summon a monster by a method your teammate did not use on their previous team turn (they must have summoned), draw 1 card. Win a duel in which both teammates successfully performed an Extra Deck summon to earn 40 shared coins.",
+      "fused_from": [
+        "tag_teamwork_tag_tactician",
+        "tag_teamwork_perfect_handoff"
+      ],
+      "art": "United We Stand",
+      "tag": "other"
     }
   ]
 }

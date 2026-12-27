@@ -1,6 +1,6 @@
-# Tag Teamwork 1.4.0
+# Tag Teamwork 1.5.0
 
-Sixteen Tag-only shared relics and eight automatic fusions for Yu-Gi-Oh! Rogue Duelist 0.2.69.
+Twenty Tag-only shared relics and nine automatic fusions for Yu-Gi-Oh! Rogue Duelist 0.2.69.
 Download the installable ZIP from [GitHub Releases](https://github.com/gigabit101/TagTeamwork/releases), then open Mods in Rogue Duelist, install the ZIP, trust its Python rules, enable it and restart.
 Both players need the same version enabled alongside the same other mods.
 Use a separate save to try it out first.
@@ -28,6 +28,13 @@ Second Chance has a 250-coin base price and 0.10x normal offer weight. Deck affi
 - **Emergency Supplies (120 coins)**: Tag only: Once per Duel, before your normal draw, if your hand is empty and you have enough cards in your Deck, draw 2 additional cards.
 - **Backline Support (95 coins)**: Tag only: Once per turn, when you activate a Spell or Trap your teammate Set, gain 500 LP.
 
+- **Tag Tactician (125 coins)**: Tag only: Once per turn, on your turn, when you successfully summon a monster by a method your teammate did not use on their previous team turn (they must have summoned), draw 1 card.
+- **Shared Arsenal (100 coins)**: Tag only: Monsters summoned by your teammate gain 500 ATK per card equipped to them.
+- **Counterplay (180 coins)**: Tag only: Once per Duel, negate a negatable opponent card effect that targets a face-up monster summoned by your teammate. Uncommon shop relic.
+- **Perfect Handoff (90 coins)**: Tag only: Win a duel in which both teammates successfully performed an Extra Deck summon to earn 40 shared coins.
+
+Counterplay has 0.35x normal offer weight with deck boosts disabled. Perfect Handoff tracks both seats’ successful Extra Deck summons in the duel; the host pays 40 coins once only upon victory. It uses private deterministic wide telemetry forwarded by 0.2.69, which is removed before stock campaign progression. Unknown host finish signatures disable the bonus rather than guessing.
+
 ## Fusions
 
 The game automatically fuses the pieces when a complete set is owned. All original effects and limits carry over; no new copies or extra multipliers. Unbreakable Bond combines the original eight relics into one inventory entry. Fused relics are not stocked; their sale value follows the stock fusion rules.
@@ -40,6 +47,7 @@ The game automatically fuses the pieces when a complete set is owned. All origin
 - **Duelist Synergy** = Setup Artist + Double Trouble
 - **Never Alone** = Payback + Second Chance
 - **Coordinated Assault** = Crossfire + Battle Buddies
+- **Master Strategists** = Tag Tactician + Perfect Handoff
 
 Helping Hand uses the same original-deck material ownership as Combined Strength, once per team turn. Covering Fire and Tag Momentum track the teammate who actually summoned the face-up monster, until it leaves the field or is set face-down. Healing uses normal duel rules.
 
@@ -49,7 +57,7 @@ The four campaign effects use selected cards only (not the collection or card ma
 
 Implementation uses run.json Python rules and the shop eligibility hook. Does not patch game files, modify saved games directly, or add network messages. No bonus in solo, draft, sandbox, relicless or final Tag PvP. The effects are single-copy and do not stack through Magic Mirror. If the live partner scope is missing, effects safely do nothing.
 
-Tested with the installed 0.2.69 Python campaign engine and native OCGCore WASM in isolated fixtures. Verified fusion registration/consumption, fused campaign rewards, shared state, partner Tribute/Synchro effects, one destruction prevention, battle healing, and Tag First Vote 1.0.0 and Tag Packet Compact 1.3.1 compatibility. Also verified the four new effects in native duels, two new fusion recipes, and Second Chance’s 0.1 vs 1.0 actual shop weight. Native 1.4 checks verified piercing counts toward Crossfire, 600 damage once per turn, 500 LP for partner-set cards only (not own-set or hand activations), 2 additional pre-draw cards once per duel, and guest cart purchase consuming both pieces with matching fusion events in both views. Live multiplayer testing still needed.
+Tested with the installed 0.2.69 Python campaign engine and native OCGCore WASM in isolated fixtures. Verified fusion registration/consumption, fused campaign rewards, shared state, partner Tribute/Synchro effects, one destruction prevention, battle healing, and Tag First Vote 1.0.0 and Tag Packet Compact 1.3.1 compatibility. Also verified the four new effects in native duels, two new fusion recipes, and Second Chance’s 0.1 vs 1.0 actual shop weight. Native 1.4 checks verified piercing counts toward Crossfire, 600 damage once per turn, 500 LP for partner-set cards only (not own-set or hand activations), 2 additional pre-draw cards once per duel, and guest cart purchase consuming both pieces with matching fusion events in both views. Version 1.5 native tests verified different/same summon methods, both-seat Extra Deck marker, two equipment boosts, one targeted chain negation, host-only victory payout and no payout on loss. Tested the full generated script with First Vote and Packet Compact. Live multiplayer testing still needed.
 
 
 
@@ -61,4 +69,4 @@ Only the mod source and synthetic regression tests belong in this repository. No
 
 Run portable checks with Python 3: `python3 tests/test_relics.py`. With Lua 5.4 installed, check each runtime script with `luac -p relics/<script>.lua`. Build the installable archive using PowerShell 7: `pwsh ./build.ps1`. It writes `dist/TagTeamwork-<version>.zip`.
 
-GitHub Actions builds and publishes the ZIP when a matching version tag (e.g. `v1.4.0`) is pushed. The tag must match `mod.json`; the workflow tests the source, checks package contents and hashes, and does not overwrite an already-published asset.
+GitHub Actions builds and publishes the ZIP when a matching version tag (e.g. `v1.5.0`) is pushed. The tag must match `mod.json`; the workflow tests the source, checks package contents and hashes, and does not overwrite an already-published asset.

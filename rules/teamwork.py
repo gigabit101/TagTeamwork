@@ -130,6 +130,10 @@ def apply(run, info):
             gold += 20
         if _owns(run, "shared_playbook") and len(_playbook(first, cards) & _playbook(second, cards)) >= 3:
             gold += 15
+    if _owns(run, "perfect_handoff"):
+        from mods.tag_teamwork import hooks as teamwork_hooks
+        if teamwork_hooks.HANDOFF_QUALIFIED:
+            gold += 40
     if gold:
         run["gold"] = min(int(getattr(content, "MAX_COINS", 999999)), run["gold"] + gold)
     if _owns(run, "last_stand") and 0 < run["lp"] <= 2000 and ar.can_heal(run, between=True):

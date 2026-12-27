@@ -28,8 +28,8 @@ class Relics(unittest.TestCase):
         self.assertEqual(m["id"], "tag-teamwork")
         self.assertRegex(m["version"], r"^\d+\.\d+\.\d+$")
         self.assertEqual(len(BY_KEY), len(DEFS))
-        self.assertEqual(len(BASES), 16)
-        self.assertEqual(len(RECIPES), 8)
+        self.assertEqual(len(BASES), 20)
+        self.assertEqual(len(RECIPES), 9)
         self.assertTrue(all(k.startswith(PREFIX) for k in BY_KEY))
         lua_files = {f.stem for f in (ROOT / "relics").glob("*.lua")}
         campaign_only = {key(x) for x in (
@@ -87,11 +87,48 @@ class Relics(unittest.TestCase):
             else:
                 sys.modules["relic_fusions"] = old
 
+    def test_handoff_telemetry_scope(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("teamwork_fixture", ROOT / "code/python/hooks.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        fixture = types.ModuleType("tag_campaign")
+        markers = []
+        class TagCampaign:
+            duel = {"mode": "tag"}
+            def finish(self, winner, lp, events, reason=0):
+                markers.append((module.HANDOFF_QUALIFIED, events))
+                return "result"
+        fixture.TagCampaign = TagCampaign
+        old = sys.modules.get("tag_campaign")
+        sys.modules["tag_campaign"] = fixture
+        try:
+            module.on_cards_installed(None)
+            module.on_cards_installed(None)
+            marker = {"kind": "loss_source", "card": module.HANDOFF_MARKER, "battle": False}
+            ordinary = {"kind": "loss_source", "card": 123, "battle": True}
+            self.assertEqual(TagCampaign().finish(0, 100, [marker, ordinary, marker]), "result")
+            self.assertEqual(markers[-1], (True, [ordinary]))
+            self.assertFalse(module.HANDOFF_QUALIFIED)
+            TagCampaign().finish(1, 0, [marker])
+            self.assertEqual(markers[-1], (False, []))
+            pvp = TagCampaign()
+            pvp.duel = {"mode": "pvp"}
+            pvp.finish(0, 100, [marker])
+            self.assertEqual(markers[-1], (False, []))
+            self.assertEqual((module.HANDOFF_HINT - 4400000000000) % 10000000000, module.HANDOFF_MARKER)
+        finally:
+            if old is None:
+                del sys.modules["tag_campaign"]
+            else:
+                sys.modules["tag_campaign"] = old
+
     def test_rare_relic_is_preserved(self):
         weights = json.loads((ROOT / "weights.json").read_text(encoding="utf-8"))["relics"]
         self.assertEqual(BY_KEY[key("second_chance")]["price"], 250)
         self.assertEqual(weights[key("second_chance")], {"weight": 0.1, "deck": False})
-        self.assertEqual(set(weights), {key("second_chance")})
+        self.assertEqual(weights[key("counterplay")], {"weight": 0.35, "deck": False})
+        self.assertEqual(set(weights), {key("second_chance"), key("counterplay")})
 
 if __name__ == "__main__":
     unittest.main()

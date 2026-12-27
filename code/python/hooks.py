@@ -24,8 +24,52 @@ KEYS = frozenset((
     "tag_teamwork_emergency_supplies",
     "tag_teamwork_backline_support",
     "tag_teamwork_coordinated_assault",
+    "tag_teamwork_tag_tactician",
+    "tag_teamwork_shared_arsenal",
+    "tag_teamwork_counterplay",
+    "tag_teamwork_perfect_handoff",
+    "tag_teamwork_master_strategists",
 ))
 
 def on_relic_allowed(run, key):
     if key in KEYS and (run.get("history_mode") != "tag" or run.get("challenge_level") == -1):
         return False
+
+# The stock client forwards wide core telemetry to the host finish event list.
+# Reserve a non-card value outside the uint32 card-code range. Strip only our
+# exact marker before stock progression/loss analysis; never impersonate a
+# stock payout or change client messages, saved replay data, or game files.
+HANDOFF_MARKER = 9876543210
+HANDOFF_HINT = 4509876543210
+HANDOFF_QUALIFIED = False
+
+def _handoff_marker(event):
+    return (isinstance(event, dict) and event.get("kind") == "loss_source"
+            and event.get("card") == HANDOFF_MARKER and event.get("battle") is False)
+
+def on_cards_installed(game):
+    from functools import wraps
+    from inspect import signature
+    from tag_campaign import TagCampaign
+    base = TagCampaign.finish
+    if getattr(base, "_tag_teamwork_handoff", False):
+        return
+    if tuple(signature(base).parameters) != ("self", "winner", "lp", "events", "reason"):
+        return
+    @wraps(base)
+    def finish(self, winner, lp, events, reason=0):
+        global HANDOFF_QUALIFIED
+        old = HANDOFF_QUALIFIED
+        try:
+            received = events if isinstance(events, list) else []
+            duel = getattr(self, "duel", None)
+            HANDOFF_QUALIFIED = bool(
+                isinstance(duel, dict) and duel.get("mode", "tag") == "tag"
+                and winner == 0 and lp > 0 and any(map(_handoff_marker, received))
+            )
+            filtered = [event for event in received if not _handoff_marker(event)] if isinstance(events, list) else events
+            return base(self, winner, lp, filtered, reason)
+        finally:
+            HANDOFF_QUALIFIED = old
+    finish._tag_teamwork_handoff = True
+    TagCampaign.finish = finish

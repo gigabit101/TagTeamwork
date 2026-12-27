@@ -3,6 +3,10 @@
     "tag_teamwork_second_chance": {
       "weight": 0.1,
       "deck": false
+    },
+    "tag_teamwork_counterplay": {
+      "weight": 0.35,
+      "deck": false
     }
   }
 }
