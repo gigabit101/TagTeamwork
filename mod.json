@@ -2,12 +2,17 @@
   "format": 1,
   "id": "tag-teamwork",
   "name": "Tag Teamwork",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "author": "Gigabit101",
   "description": "Twenty cooperative Tag Duel relics and nine automatic fusions.",
   "separateSave": true,
   "updateUrl": "https://github.com/gigabit101/TagTeamwork",
   "changelog": [
+    {
+      "version": "1.5.2",
+      "date": "2026-12-28",
+      "notes": ["Tag Teamwork relics now display a distinct gold origin badge in the shop, relic ledger and owned relic icons. Badges shrink with expanded shops. Gameplay is unchanged."]
+    },
     {
       "version": "1.5.1",
       "date": "2026-12-28",

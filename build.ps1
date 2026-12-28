@@ -13,6 +13,7 @@ $files = @(
     "relics.json",
     "run.json",
     "weights.json",
+    "code/main.js",
     "code/python/hooks.py",
     "rules/teamwork.py",
     "relics/tag_teamwork_backline_support.lua",

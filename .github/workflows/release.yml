@@ -43,6 +43,8 @@ jobs:
         run: |
           python3 tests/test_relics.py
           python3 -m compileall -q code/python rules
+          node --input-type=module --check < code/main.js
+          node tests/test_ui.mjs
           sudo apt-get update -qq
           sudo apt-get install -y -qq lua5.4
           for script in relics/*.lua; do luac5.4 -p "$script"; done
@@ -56,7 +58,7 @@ jobs:
         env:
           ASSET: ${{ steps.version.outputs.asset }}
         run: |
-          $expected = @("mod.json", "README.md", "relics.json", "run.json", "weights.json", "code/python/hooks.py", "rules/teamwork.py", "relics/tag_teamwork_backline_support.lua", "relics/tag_teamwork_battle_buddies.lua", "relics/tag_teamwork_combined_strength.lua", "relics/tag_teamwork_coordinated_assault.lua", "relics/tag_teamwork_counterplay.lua", "relics/tag_teamwork_covering_fire.lua", "relics/tag_teamwork_crossfire.lua", "relics/tag_teamwork_double_trouble.lua", "relics/tag_teamwork_duelist_synergy.lua", "relics/tag_teamwork_emergency_supplies.lua", "relics/tag_teamwork_guardian_pact.lua", "relics/tag_teamwork_helping_hand.lua", "relics/tag_teamwork_master_strategists.lua", "relics/tag_teamwork_never_alone.lua", "relics/tag_teamwork_payback.lua", "relics/tag_teamwork_perfect_handoff.lua", "relics/tag_teamwork_perfect_partnership.lua", "relics/tag_teamwork_second_chance.lua", "relics/tag_teamwork_setup_artist.lua", "relics/tag_teamwork_shared_arsenal.lua", "relics/tag_teamwork_tag_momentum.lua", "relics/tag_teamwork_tag_tactician.lua", "relics/tag_teamwork_unbreakable_bond.lua")
+          $expected = @("mod.json", "README.md", "relics.json", "run.json", "weights.json", "code/main.js", "code/python/hooks.py", "rules/teamwork.py", "relics/tag_teamwork_backline_support.lua", "relics/tag_teamwork_battle_buddies.lua", "relics/tag_teamwork_combined_strength.lua", "relics/tag_teamwork_coordinated_assault.lua", "relics/tag_teamwork_counterplay.lua", "relics/tag_teamwork_covering_fire.lua", "relics/tag_teamwork_crossfire.lua", "relics/tag_teamwork_double_trouble.lua", "relics/tag_teamwork_duelist_synergy.lua", "relics/tag_teamwork_emergency_supplies.lua", "relics/tag_teamwork_guardian_pact.lua", "relics/tag_teamwork_helping_hand.lua", "relics/tag_teamwork_master_strategists.lua", "relics/tag_teamwork_never_alone.lua", "relics/tag_teamwork_payback.lua", "relics/tag_teamwork_perfect_handoff.lua", "relics/tag_teamwork_perfect_partnership.lua", "relics/tag_teamwork_second_chance.lua", "relics/tag_teamwork_setup_artist.lua", "relics/tag_teamwork_shared_arsenal.lua", "relics/tag_teamwork_tag_momentum.lua", "relics/tag_teamwork_tag_tactician.lua", "relics/tag_teamwork_unbreakable_bond.lua")
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $env:ASSET).Path)
           try {
@@ -102,5 +104,11 @@ jobs:
               gh release upload "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY"
             fi
           else
-            gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Tag Teamwork $VERSION"
+            notes="$RUNNER_TEMP/tag-teamwork-release-notes.md"
+            jq -r --arg version "$VERSION" '(.changelog // [] | map(select(.version == $version)) | .[0].notes // [])[] | "- " + .' mod.json > "$notes"
+            if [ -s "$notes" ]; then
+              gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$notes" --title "Tag Teamwork $VERSION"
+            else
+              gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Tag Teamwork $VERSION"
+            fi
           fi
