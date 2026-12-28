@@ -31,6 +31,43 @@ KEYS = frozenset((
     "tag_teamwork_master_strategists",
 ))
 
+from functools import wraps
+
+
+def install_relic_origins():
+    """Expose the native loader's actual mod names in UI metadata only."""
+    try:
+        import mod_hooks
+    except ImportError:
+        return
+    original = getattr(mod_hooks, "relic_ui", None)
+    if not callable(original) or getattr(original, "_relic_atlas_origins", False):
+        return
+
+    @wraps(original)
+    def relic_ui():
+        result = original()
+        # Fail closed if the game changes its serialization interface.
+        origins = getattr(mod_hooks, "MOD_RELICS", None)
+        if (not isinstance(result, tuple) or len(result) != 2
+                or not isinstance(result[1], dict) or not isinstance(origins, dict)):
+            return result
+        artifacts, info = result
+        enriched = dict(info)
+        for key, row in info.items():
+            source = origins.get(key)
+            if isinstance(row, dict) and isinstance(source, str) and source.strip():
+                enriched[key] = dict(row, relicAtlasSource=source)
+        return artifacts, enriched
+
+    relic_ui._relic_atlas_origins = True
+    mod_hooks.relic_ui = relic_ui
+
+
+def on_content_loaded(content):
+    install_relic_origins()
+
+
 def on_relic_allowed(run, key):
     if key in KEYS and (run.get("history_mode") != "tag" or run.get("challenge_level") == -1):
         return False

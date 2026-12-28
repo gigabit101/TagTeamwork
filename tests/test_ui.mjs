@@ -12,7 +12,7 @@ class Element {
   getAttribute(key){return this.attrs[key]??null;}
   setAttribute(k,v){this.attrs[k]=v;}
   querySelector(selector){
-    if(selector.startsWith(":scope"))return this.badges.find(b=>b.getAttribute("data-tag-teamwork-origin")!==null)||null;
+    if(selector.startsWith(":scope"))return this.badges.find(b=>b.getAttribute(selector.includes("data-relic-atlas-tooltip-source")?"data-relic-atlas-tooltip-source":"data-tag-teamwork-origin")!==null)||null;
     if(selector==="img.relic-artwork")return this.art?this:null;
     if(selector===".relic-card-art")return this.art?this.art:null;
     return null;
@@ -57,3 +57,47 @@ shop=[{kind:"artifact",id:rows[0].key}];decorateRelics(api,doc);
 assert.equal(vanilla.badges.length,2);assert.equal(foreign.textContent,"Relic Atlas");
 shop=null;decorateRelics(api,doc);assert.deepEqual(vanilla.badges,[foreign]);
 console.log("PASS: 29 relic IDs, fused/base relics, exact shop indices, ledger, unrelated relics, reroll, idempotence");
+
+const {relicSource,decorateRouteTooltip,installRouteTooltipOrigins}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const sourceContent={artifacts:{ra:[],tt:[],modded:[],vanilla:[],unknown:[]},artifactInfo:{
+ ra:{mod:true,relicAtlasSource:"Relic Atlas"},tt:{mod:true,relicAtlasSource:"Tag Teamwork"},
+ modded:{mod:true,relicAtlasSource:"Other <Mod>"},vanilla:{effect:"x"},unknown:{mod:true}}};
+const sourceApi={content:()=>sourceContent};
+assert.equal(relicSource(sourceApi,"tt"),"Tag Teamwork");
+assert.equal(relicSource(sourceApi,"modded"),"Other <Mod>");
+assert.equal(relicSource(sourceApi,"vanilla"),"Base game");
+assert.equal(relicSource(sourceApi,"unknown"),"Modded relic (source unavailable)");
+assert.equal(relicSource(sourceApi,"missing"),null);
+const heading=new Element(),detail=new Element();
+const chip=new Element({"data-relic":"ra"});chip.matches=()=>true;chip.isConnected=true;
+const ttChip=new Element({"data-relic":"tt"});ttChip.matches=()=>true;ttChip.isConnected=true;
+const tip={hidden:false,style:{top:"10px"},offsetHeight:0,querySelector(s){return s==="h3"?heading:s===".route-relic-detail"?detail:null;}};
+let activeTip=tip,listener;
+const routeDoc={querySelector:()=>activeTip,createElement:()=>new Element(),
+ addEventListener(type,fn,capture){assert.equal(type,"pointerover");assert(capture);listener=fn;},
+ removeEventListener(type,fn,capture){assert.equal(listener,fn);assert(capture);listener=null;}};
+decorateRouteTooltip(sourceApi,chip,routeDoc);decorateRouteTooltip(sourceApi,chip,routeDoc);
+assert.equal(heading.badges.length,1);assert.equal(heading.badges[0].textContent,"Relic Atlas");
+decorateRouteTooltip(sourceApi,ttChip,routeDoc);
+assert.equal(heading.badges.length,1);assert.equal(heading.badges[0].textContent,"Tag Teamwork");
+tip.hidden=true;decorateRouteTooltip(sourceApi,chip,routeDoc);assert.equal(heading.badges[0].textContent,"Tag Teamwork");
+tip.hidden=false;activeTip=null;decorateRouteTooltip(sourceApi,chip,routeDoc);assert.equal(heading.badges[0].textContent,"Tag Teamwork");
+activeTip=tip;
+const stop=installRouteTooltipOrigins(sourceApi,routeDoc);
+listener({pointerType:"mouse",target:{closest:()=>chip}});
+listener({pointerType:"mouse",target:{closest:()=>ttChip}});
+await Promise.resolve();assert.equal(heading.badges[0].textContent,"Tag Teamwork");
+listener({pointerType:"touch",target:{closest:()=>chip}});await Promise.resolve();assert.equal(heading.badges[0].textContent,"Tag Teamwork");
+listener({pointerType:"mouse",target:{closest:()=>chip}});await Promise.resolve();assert.equal(heading.badges[0].textContent,"Relic Atlas");
+stop();assert.equal(listener,null);
+console.log("PASS: actual source metadata, other mod, vanilla, unknown, reused/hidden tooltip, pack exclusion, rapid pointer switch, touch and cleanup");
+
+const first=installRouteTooltipOrigins(sourceApi,routeDoc);
+const registered=listener;
+const second=installRouteTooltipOrigins(sourceApi,routeDoc);
+assert.equal(listener,registered);
+first();first();assert.equal(listener,registered);
+listener({pointerType:"mouse",target:{closest:()=>ttChip}});
+await Promise.resolve();assert.equal(heading.badges[0].textContent,"Tag Teamwork");
+second();second();assert.equal(listener,null);
+console.log("PASS: single shared tooltip listener, reference-counted cleanup");

@@ -2,12 +2,17 @@
   "format": 1,
   "id": "tag-teamwork",
   "name": "Tag Teamwork",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "author": "Gigabit101",
   "description": "Twenty cooperative Tag Duel relics and nine automatic fusions.",
   "separateSave": true,
   "updateUrl": "https://github.com/gigabit101/TagTeamwork",
   "changelog": [
+    {
+      "version": "1.5.3",
+      "date": "2026-12-28",
+      "notes": ["Opponent selection and run-history relic tooltips show the actual source mod (including other enabled mods) or Base game. Works with or without Relic Atlas; no duplicate tooltip labels or gameplay changes."]
+    },
     {
       "version": "1.5.2",
       "date": "2026-12-28",

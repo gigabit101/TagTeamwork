@@ -42,6 +42,27 @@ class Relics(unittest.TestCase):
         rules = json.loads((ROOT / "run.json").read_text(encoding="utf-8"))["rules"]
         self.assertEqual({r["when"] for r in rules}, {"duel_start", "duel_won"})
 
+    def test_relic_origins(self):
+        hooks = runpy.run_path(str(ROOT / "code/python/hooks.py"))
+        from unittest.mock import patch
+        native_info = {"tt": {"mod": True}, "other": {"mod": True}, "base": {}}
+        native_art = {"tt": [], "other": [], "base": []}
+        mod_ui = types.SimpleNamespace(relic_ui=lambda: (native_art, native_info),
+                                       MOD_RELICS={"tt": "Tag Teamwork", "other": "Other Mod"})
+        with patch.dict(sys.modules, {"mod_hooks": mod_ui}):
+            hooks["on_content_loaded"](None)
+            wrapped = mod_ui.relic_ui
+            hooks["on_content_loaded"](None)
+            self.assertIs(wrapped, mod_ui.relic_ui)
+            art, info = wrapped()
+            self.assertIs(art, native_art)
+            self.assertEqual(info["tt"]["relicAtlasSource"], "Tag Teamwork")
+            self.assertEqual(info["other"]["relicAtlasSource"], "Other Mod")
+            self.assertNotIn("relicAtlasSource", info["base"])
+            self.assertNotIn("relicAtlasSource", native_info["tt"])
+            mod_ui.MOD_RELICS = None
+            self.assertEqual(wrapped(), (native_art, native_info))
+
     def test_fusion_graph(self):
         def expand(k, seen=()):
             self.assertNotIn(k, seen, "fusion cycle")

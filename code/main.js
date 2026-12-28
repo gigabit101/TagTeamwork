@@ -57,7 +57,99 @@ export function decorateRelics(api, doc = document) {
   }
 }
 
+const SOURCE = "data-relic-atlas-tooltip-source";
+const ROUTE_CHIP = ".route-relic-chip[data-relic], .run-relic[data-relic]";
+const ROUTE_TIP = ".route-relic-hover[role=tooltip]:not(.route-pack-hover)";
+
+export function relicSource(api, id) {
+  const content = api.content?.();
+  if (!id || !Object.hasOwn(content?.artifacts || {}, id)) return null;
+  const info = content?.artifactInfo?.[id];
+  if (typeof info?.relicAtlasSource === "string" && info.relicAtlasSource.trim()) return info.relicAtlasSource;
+  // Older or incompatible native builds may omit attribution. Do not guess a mod from a key or artwork.
+  if (!info) return null;
+  return info.mod ? "Modded relic (source unavailable)" : "Base game";
+}
+
+function fitOriginTooltip(tip, doc) {
+  const height = doc.defaultView?.innerHeight;
+  const top = Number.parseFloat(tip.style.top);
+  if (!height || !Number.isFinite(top) || !tip.offsetHeight) return;
+  let rect = tip.getBoundingClientRect();
+  const scale = Number.parseFloat(/^scale\(([^)]+)\)$/.exec(tip.style.transform)?.[1]) || 1;
+  const zoom = rect.height / (tip.offsetHeight * scale);
+  if (!(zoom > 0)) return;
+  if (rect.height > height - 16) {
+    tip.style.transform = "scale(" + Math.min(scale, (height - 16) / (tip.offsetHeight * zoom)) + ")";
+    rect = tip.getBoundingClientRect();
+  }
+  const overflow = rect.bottom - (height - 8);
+  if (overflow > 0) tip.style.top = Math.max(8 / zoom, top - overflow / zoom) + "px";
+}
+
+export function decorateRouteTooltip(api, chip, doc = document) {
+  const tip = doc.querySelector(ROUTE_TIP);
+  if (!tip || tip.hidden || !chip?.isConnected || !chip.matches(ROUTE_CHIP)) return;
+  const heading = tip.querySelector("h3");
+  if (!heading || !tip.querySelector(".route-relic-detail")) return;
+  const id = chip.getAttribute("data-relic");
+  const source = relicSource(api, id);
+  const existing = heading.querySelector(":scope > [" + SOURCE + "]");
+  if (!source) { existing?.remove(); return; }
+  if (existing?.textContent === source && existing.getAttribute(SOURCE) === id) return;
+  const label = existing || doc.createElement("span");
+  label.setAttribute(SOURCE, id);
+  label.setAttribute("data-no-i18n", "");
+  label.textContent = source;
+  label.style.cssText = "display:block;margin-top:3px;font-size:11px;line-height:1.25;font-weight:600;overflow-wrap:anywhere;pointer-events:none;color:" +
+    (source === "Relic Atlas" ? "#a9ecff" : source === "Tag Teamwork" ? "#f5d77e" : "#9bb5c6") + ";";
+  if (!existing) heading.append(label);
+  fitOriginTooltip(tip, doc);
+}
+
+// Both of our relic mods may be enabled; use a shared, ref-counted listener per document.
+const ORIGIN_LISTENER = Symbol.for("gigabit101.relicTooltipOrigins.v1");
+export function installRouteTooltipOrigins(api, doc = document) {
+  let shared = doc[ORIGIN_LISTENER];
+  if (shared) {
+    shared.references++;
+    let released = false;
+    return () => {
+      if (!released) { released = true; shared.release(); }
+    };
+  }
+
+  // Native pointerover builds and positions the tooltip synchronously. Track the exact chip
+  // in capture, then decorate after that native handler (which reuses a single tooltip node).
+  let current = null, generation = 0;
+  const onPointerOver = event => {
+    if (event.pointerType && event.pointerType !== "mouse") return;
+    current = event.target?.closest?.(ROUTE_CHIP) || null;
+    const token = ++generation;
+    if (!current) return;
+    queueMicrotask(() => {
+      if (token === generation) decorateRouteTooltip(api, current, doc);
+    });
+  };
+  doc.addEventListener("pointerover", onPointerOver, true);
+  shared = {
+    references: 1,
+    release() {
+      if (--shared.references !== 0) return;
+      generation++; current = null;
+      doc.removeEventListener("pointerover", onPointerOver, true);
+      if (doc[ORIGIN_LISTENER] === shared) delete doc[ORIGIN_LISTENER];
+    }
+  };
+  doc[ORIGIN_LISTENER] = shared;
+  let released = false;
+  return () => {
+    if (!released) { released = true; shared.release(); }
+  };
+}
+
 export default function install(api) {
+  const stopOrigins = installRouteTooltipOrigins(api);
   // Coalesce relevant changes without repeatedly scanning during unrelated
   // duel animation or chat updates. Own badge mutations are ignored.
   // Observe actual tile width, including changes caused by additional
@@ -79,6 +171,6 @@ export default function install(api) {
         [...record.addedNodes].some(node => node.nodeType === 1 && !node.hasAttribute(BADGE) && !node.hasAttribute(FOREIGN_BADGE))))) apply();
   });
   observer.observe(document.body, {childList:true, subtree:true});
-  addEventListener("pagehide", () => { observer.disconnect(); resize?.disconnect(); watched.clear(); }, {once:true});
+  addEventListener("pagehide", () => { observer.disconnect(); resize?.disconnect(); watched.clear(); stopOrigins(); }, {once:true});
   apply();
 }

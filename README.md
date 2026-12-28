@@ -1,9 +1,9 @@
-# Tag Teamwork 1.5.2
+# Tag Teamwork 1.5.3
 
 Twenty Tag-only shared relics and nine automatic fusions for Yu-Gi-Oh! Rogue Duelist 0.2.69.
 Download the installable ZIP from [GitHub Releases](https://github.com/gigabit101/TagTeamwork/releases), then open Mods in Rogue Duelist, install the ZIP, trust its Python rules, enable it and restart.
 Both players need the same version enabled alongside the same other mods.
-Use a separate save to try it out first. Gold Tag Teamwork badges identify our relics in the shop and relic ledger; compact TT badges mark owned relic icons and automatically shorten on narrow shop cards.
+Use a separate save to try it out first. Gold Tag Teamwork badges identify our relics in the shop and relic ledger; compact TT badges mark owned relic icons and automatically shorten on narrow shop cards. Opponent-selection and run-history relic tooltips additionally display the actual originating mod name (including other enabled mods), or Base game. Works alone or with Relic Atlas without duplicate labels.
 
 - **United Front (85 coins)**: Tag only: Win a duel with at least 5 Main Deck monsters each and different most-common monster Types to earn 20 shared coins. Ties do not qualify.
 - **Cross-Training (110 coins)**: Tag only: If both Extra Decks have at least 2 monsters of their leading summon method or monster Type, and those leaders differ, both teammates start with 1 extra card. Ties do not qualify.
