@@ -27,7 +27,11 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = (Get-Content -Raw ./mod.json | ConvertFrom-Json).version
+          $manifest = Get-Content -Raw ./mod.json | ConvertFrom-Json
+          $version = $manifest.version
+          if ($manifest.updateUrl -ine "https://github.com/$env:GITHUB_REPOSITORY") {
+            throw "mod.json updateUrl must point to the release repository."
+          }
           if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cnotin @($version, "v$version")) {
             throw "Tag '$env:GITHUB_REF_NAME' must match mod.json version '$version' (optionally prefixed with v)."
           }

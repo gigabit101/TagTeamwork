@@ -1,4 +1,4 @@
-# Tag Teamwork 1.5.0
+# Tag Teamwork 1.5.1
 
 Twenty Tag-only shared relics and nine automatic fusions for Yu-Gi-Oh! Rogue Duelist 0.2.69.
 Download the installable ZIP from [GitHub Releases](https://github.com/gigabit101/TagTeamwork/releases), then open Mods in Rogue Duelist, install the ZIP, trust its Python rules, enable it and restart.
@@ -62,6 +62,10 @@ Tested with the installed 0.2.69 Python campaign engine and native OCGCore WASM 
 
 
 
+
+## In-game updates
+
+Install 1.5.1 or later once from GitHub Releases. The game will then find newer tagged releases using the manifest's updateUrl. Open Mods and select Check for updates, or enable automatic updates. Restart after updating and approve any changed executable code when prompted. Both Tag players must use the same mod versions.
 
 ## Development
 

@@ -2,8 +2,18 @@
   "format": 1,
   "id": "tag-teamwork",
   "name": "Tag Teamwork",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "author": "Gigabit101",
   "description": "Twenty cooperative Tag Duel relics and nine automatic fusions.",
-  "separateSave": true
+  "separateSave": true,
+  "updateUrl": "https://github.com/gigabit101/TagTeamwork",
+  "changelog": [
+    {
+      "version": "1.5.1",
+      "date": "2026-12-28",
+      "notes": [
+        "Enable in-game GitHub update checks. No gameplay or save-format changes."
+      ]
+    }
+  ]
 }
