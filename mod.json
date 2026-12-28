@@ -2,12 +2,17 @@
   "format": 1,
   "id": "tag-teamwork",
   "name": "Tag Teamwork",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "author": "Gigabit101",
   "description": "Twenty cooperative Tag Duel relics and nine automatic fusions.",
   "separateSave": true,
   "updateUrl": "https://github.com/gigabit101/TagTeamwork",
   "changelog": [
+    {
+      "version": "1.5.4",
+      "date": "2026-12-28",
+      "notes": ["Fixed intermittent missing relic source labels on opponent selection and run-history tooltips after native rendering or translation. No gameplay changes."]
+    },
     {
       "version": "1.5.3",
       "date": "2026-12-28",

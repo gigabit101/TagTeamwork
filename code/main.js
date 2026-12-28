@@ -59,14 +59,16 @@ export function decorateRelics(api, doc = document) {
 
 const SOURCE = "data-relic-atlas-tooltip-source";
 const ROUTE_CHIP = ".route-relic-chip[data-relic], .run-relic[data-relic]";
-const ROUTE_TIP = ".route-relic-hover[role=tooltip]:not(.route-pack-hover)";
+const TIP_ROOT = ".route-relic-hover[role=tooltip]";
+const ROUTE_TIP = TIP_ROOT + ":not(.route-pack-hover)";
+const SOURCE_SELECTOR = "[" + SOURCE + "]";
+const confirmed = new WeakMap();
 
 export function relicSource(api, id) {
   const content = api.content?.();
   if (!id || !Object.hasOwn(content?.artifacts || {}, id)) return null;
   const info = content?.artifactInfo?.[id];
   if (typeof info?.relicAtlasSource === "string" && info.relicAtlasSource.trim()) return info.relicAtlasSource;
-  // Older or incompatible native builds may omit attribution. Do not guess a mod from a key or artwork.
   if (!info) return null;
   return info.mod ? "Modded relic (source unavailable)" : "Base game";
 }
@@ -87,15 +89,72 @@ function fitOriginTooltip(tip, doc) {
   if (overflow > 0) tip.style.top = Math.max(8 / zoom, top - overflow / zoom) + "px";
 }
 
+const normalized = value => String(value ?? "").replace(/\s+/g, " ").trim();
+const clearLabels = tip => tip.querySelectorAll(SOURCE_SELECTOR).forEach(label => label.remove());
+const nativeTitle = heading => normalized([...heading.childNodes]
+  .filter(node => !node.matches?.(SOURCE_SELECTOR)).map(node => node.textContent).join(""));
+
+// The native tooltip carries no relic ID. Confirm its displayed content against
+// the exact hovered chip, never infer an ID from artwork or the tooltip title alone.
+function matchesNativeRelic(api, chip, tip, heading, detail) {
+  const id = chip.getAttribute("data-relic");
+  const artifacts = api.content?.()?.artifacts;
+  const row = artifacts && Object.hasOwn(artifacts, id) ? artifacts[id] : null;
+  const title = nativeTitle(heading);
+  const name = normalized(row?.[0]);
+  if (!id || !name || !title) return false;
+  const description = normalized(detail.querySelector("p")?.textContent);
+  const expectedDescription = normalized(row?.[2]);
+  const others = Object.entries(artifacts).filter(([key]) => key !== id);
+  const sameName = others.some(([, value]) => normalized(value?.[0]) === name);
+  const conflictingTitle = title !== name && others.some(([, value]) => normalized(value?.[0]) === title);
+  const exactDescription = !!expectedDescription && description === expectedDescription;
+  const uniqueDescription = exactDescription && !others.some(([, value]) => normalized(value?.[2]) === description);
+  const conflictingDescription = !!description && !exactDescription && others.some(([, value]) => normalized(value?.[2]) === description);
+  const aria = normalized(chip.getAttribute("aria-label"));
+  const translatedName = aria === title || (aria.includes(": ") && aria.slice(aria.indexOf(": ") + 2) === title);
+  const prior = confirmed.get(tip);
+  // A translation can replace the heading text after native insertion. Keep
+  // a confirmed association only while the same detail node and exact ID survive.
+  const retained = prior?.valid !== false && prior?.id === id && prior.detail === detail && !conflictingTitle && !conflictingDescription &&
+    (prior.heading === heading || prior.description === description);
+  const staleDetail = prior?.id !== id && prior?.detail === detail && !exactDescription;
+  if (!conflictingTitle && !conflictingDescription && !staleDetail && (
+      (title === name && (!sameName || uniqueDescription)) ||
+      (!sameName && translatedName) || uniqueDescription || retained
+  )) {
+    confirmed.set(tip, {id, detail, heading, description, valid:true});
+    return true;
+  }
+  // Keep the last native detail association until that node is replaced. A
+  // partially rebuilt heading alone must not reattribute the old description.
+  if (prior?.detail === detail) {
+    if (prior.id === id && (conflictingTitle || conflictingDescription)) prior.valid = false;
+  } else confirmed.delete(tip);
+  return false;
+}
+
 export function decorateRouteTooltip(api, chip, doc = document) {
-  const tip = doc.querySelector(ROUTE_TIP);
-  if (!tip || tip.hidden || !chip?.isConnected || !chip.matches(ROUTE_CHIP)) return;
+  const tips = [...doc.querySelectorAll(TIP_ROOT)];
+  const shown = tips.filter(tip => tip.matches(ROUTE_TIP) && !tip.hidden);
+  const tip = shown.length === 1 ? shown[0] : null;
+  for (const other of tips) if (other !== tip) {
+    confirmed.delete(other);
+    clearLabels(other);
+  }
+  if (!tip) return;
+  if (!chip?.isConnected || !chip.matches(ROUTE_CHIP)) { clearLabels(tip); return; }
   const heading = tip.querySelector("h3");
-  if (!heading || !tip.querySelector(".route-relic-detail")) return;
+  const detail = tip.querySelector(".route-relic-detail");
+  if (!heading || !detail || !matchesNativeRelic(api, chip, tip, heading, detail)) {
+    clearLabels(tip);
+    return;
+  }
   const id = chip.getAttribute("data-relic");
   const source = relicSource(api, id);
-  const existing = heading.querySelector(":scope > [" + SOURCE + "]");
-  if (!source) { existing?.remove(); return; }
+  if (!source) { clearLabels(tip); return; }
+  const existing = heading.querySelector(":scope > " + SOURCE_SELECTOR);
+  for (const other of tip.querySelectorAll(SOURCE_SELECTOR)) if (other !== existing) other.remove();
   if (existing?.textContent === source && existing.getAttribute(SOURCE) === id) return;
   const label = existing || doc.createElement("span");
   label.setAttribute(SOURCE, id);
@@ -107,7 +166,7 @@ export function decorateRouteTooltip(api, chip, doc = document) {
   fitOriginTooltip(tip, doc);
 }
 
-// Both of our relic mods may be enabled; use a shared, ref-counted listener per document.
+// Both relic mods own one ref-counted observer/listener per document.
 const ORIGIN_LISTENER = Symbol.for("gigabit101.relicTooltipOrigins.v1");
 export function installRouteTooltipOrigins(api, doc = document) {
   let shared = doc[ORIGIN_LISTENER];
@@ -119,35 +178,91 @@ export function installRouteTooltipOrigins(api, doc = document) {
     };
   }
 
-  // Native pointerover builds and positions the tooltip synchronously. Track the exact chip
-  // in capture, then decorate after that native handler (which reuses a single tooltip node).
-  let current = null, generation = 0;
-  const onPointerOver = event => {
-    if (event.pointerType && event.pointerType !== "mouse") return;
-    current = event.target?.closest?.(ROUTE_CHIP) || null;
-    const token = ++generation;
-    if (!current) return;
-    queueMicrotask(() => {
-      if (token === generation) decorateRouteTooltip(api, current, doc);
-    });
+  let current = null, point = null, seenPointer = false, scheduled = false, disposed = false;
+  const mouse = event => !event.pointerType || event.pointerType === "mouse";
+  const chipOf = node => node?.closest?.(ROUTE_CHIP) || null;
+  const hit = (x, y) => chipOf(doc.elementFromPoint?.(x, y));
+  function readPointer(event, node = event.target) {
+    if (!mouse(event)) return;
+    seenPointer = true;
+    current = chipOf(node);
+    const x = event.clientX, y = event.clientY;
+    // Native gamepad-generated pointer events can target a chip without moving
+    // the real mouse. Trust coordinates only if hit-testing confirms the target.
+    point = Number.isFinite(x) && Number.isFinite(y) &&
+      (event.isTrusted || hit(x, y) === current) ? {x, y} : null;
+    schedule();
+  }
+  const onOver = event => readPointer(event);
+  const onMove = event => {
+    if (!mouse(event)) return;
+    const previous = current;
+    const next = chipOf(event.target);
+    if (next !== previous || !point) readPointer(event);
+    else if (Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) point = {x:event.clientX, y:event.clientY};
   };
-  doc.addEventListener("pointerover", onPointerOver, true);
+  const onOut = event => {
+    if (!mouse(event)) return;
+    if (chipOf(event.target) !== chipOf(event.relatedTarget)) {
+      if (event.relatedTarget) readPointer(event, event.relatedTarget);
+      else clearPointer();
+    }
+  };
+  function clearPointer() { seenPointer = true; current = null; point = null; schedule(); }
+  function resolveChip() {
+    if (point) return hit(point.x, point.y);
+    if (current?.isConnected && current.matches(ROUTE_CHIP)) return current;
+    if (!seenPointer) return [...doc.querySelectorAll(":hover")].reverse().map(chipOf).find(Boolean) || null;
+    return null;
+  }
+  function schedule() {
+    if (disposed || scheduled) return;
+    scheduled = true;
+    queueMicrotask(() => {
+      scheduled = false;
+      if (!disposed) decorateRouteTooltip(api, resolveChip(), doc);
+    });
+  }
+  const relevantNode = node => node.nodeType === 1 &&
+    (node.matches?.(TIP_ROOT) || node.matches?.(ROUTE_CHIP) || node.querySelector?.(TIP_ROOT + ", " + ROUTE_CHIP));
+  const Observer = doc.defaultView?.MutationObserver || globalThis.MutationObserver;
+  const observer = Observer ? new Observer(records => {
+    // A label write can yield one extra observer pass; painting is idempotent,
+    // so there is no mutation loop. Ignore unrelated chat/animation updates.
+    if (current && !current.isConnected || records.some(record => {
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      return !!target?.closest?.(TIP_ROOT) ||
+        record.type === "attributes" && !!chipOf(target) ||
+        record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(relevantNode);
+    })) schedule();
+  }) : null;
+  observer?.observe(doc.body || doc.documentElement, {childList:true,subtree:true,characterData:true,
+    attributes:true,attributeFilter:["hidden","class","data-relic","aria-label"]});
+  const listeners = [["pointerover",onOver],["pointermove",onMove],["pointerout",onOut],
+    ["pointerdown",clearPointer],["scroll",clearPointer],["visibilitychange",clearPointer]];
+  for (const [type,fn] of listeners) doc.addEventListener(type,fn,true);
+  doc.defaultView?.addEventListener("resize",clearPointer,true);
+  doc.defaultView?.addEventListener("blur",clearPointer,true);
   shared = {
-    references: 1,
+    references:1,
     release() {
       if (--shared.references !== 0) return;
-      generation++; current = null;
-      doc.removeEventListener("pointerover", onPointerOver, true);
+      disposed = true; current = null; point = null;
+      observer?.disconnect();
+      for (const [type,fn] of listeners) doc.removeEventListener(type,fn,true);
+      doc.defaultView?.removeEventListener("resize",clearPointer,true);
+      doc.defaultView?.removeEventListener("blur",clearPointer,true);
+      for (const tip of doc.querySelectorAll(TIP_ROOT)) { confirmed.delete(tip); clearLabels(tip); }
       if (doc[ORIGIN_LISTENER] === shared) delete doc[ORIGIN_LISTENER];
     }
   };
   doc[ORIGIN_LISTENER] = shared;
+  schedule();
   let released = false;
   return () => {
     if (!released) { released = true; shared.release(); }
   };
 }
-
 export default function install(api) {
   const stopOrigins = installRouteTooltipOrigins(api);
   // Coalesce relevant changes without repeatedly scanning during unrelated
