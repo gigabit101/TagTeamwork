@@ -74,3 +74,5 @@ Only the mod source and synthetic regression tests belong in this repository. No
 Run portable checks with Python 3: `python3 tests/test_relics.py`. With Lua 5.4 installed, check each runtime script with `luac -p relics/<script>.lua`. Build the installable archive using PowerShell 7: `pwsh ./build.ps1`. It writes `dist/TagTeamwork-<version>.zip`.
 
 GitHub Actions builds and publishes the ZIP when a matching version tag (e.g. `v1.5.0`) is pushed. The tag must match `mod.json`; the workflow tests the source, checks package contents and hashes, and does not overwrite an already-published asset.
+
+In the Mods menu, **Copy GitHub link** copies this mod’s latest GitHub release URL. If the clipboard is unavailable, select and copy the displayed link manually.
